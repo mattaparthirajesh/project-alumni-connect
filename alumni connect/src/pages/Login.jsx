@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { FaUserGraduate, FaUserTie, FaEnvelope, FaLock, FaUser, FaArrowLeft } from 'react-icons/fa';
 import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../utils/AuthContext';
 
 const Login = () => {
     const [isLogin, setIsLogin] = useState(true);
     const navigate = useNavigate();
+    const { login } = useAuth(); // Use context
 
     // Login State
     const [loginData, setLoginData] = useState({
@@ -43,19 +45,16 @@ const Login = () => {
             const data = await response.json();
 
             if (response.ok) {
-                // Store the JWT token
-                localStorage.setItem('access_token', data.access_token);
-                localStorage.setItem('user', JSON.stringify(data.user));
+                // Use context to login (updates state immediately)
+                login(data.user, data.access_token);
 
-                console.log('Login successful:', data);
-
-                // Redirect based on user role - using window.location.href to force App component re-render and auth check
+                // Redirect based on user role - navigate works smoothly now
                 if (data.user.role === 'student') {
-                    window.location.href = '/student';
+                    navigate('/student');
                 } else if (data.user.role === 'alumni') {
-                    window.location.href = '/alumni';
+                    navigate('/alumni');
                 } else {
-                    window.location.href = '/';
+                    navigate('/');
                 }
             } else {
                 alert(data.message || 'Login failed');

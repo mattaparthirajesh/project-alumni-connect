@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import {
   FaUserGraduate, FaSearch, FaUserPlus, FaBriefcase,
   FaBuilding, FaLinkedin, FaEnvelope, FaCheck, FaClock,
-  FaHome, FaNetworkWired, FaCalendarAlt, FaUser, FaTimes
+  FaHome, FaNetworkWired, FaCalendarAlt, FaUser, FaTimes, FaInfoCircle
 } from 'react-icons/fa';
 import { userAPI, connectionAPI, jobAPI, eventAPI } from '../utils/api';
 import './Portal.css';
-import { StatsCard, JobCard, EventCard, DashboardSidebar } from '../components/DashboardComponents';
+import { StatsCard, JobCard, EventCard, DashboardSidebar, UserDetailsModal, JobDetailsModal } from '../components/DashboardComponents';
 import ProfileSection from '../components/ProfileSection';
 import { useToast } from '../utils/ToastContext';
 import { useSearch } from '../utils/SearchContext';
@@ -35,6 +35,25 @@ const Student = () => {
     student_id: '', major: '', graduation_year: '', current_year: '',
     linkedin_url: '', profile_picture: ''
   });
+
+  // Modal State
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
+
+  // Job Modal State
+  const [selectedJob, setSelectedJob] = useState(null);
+  const [isJobModalOpen, setIsJobModalOpen] = useState(false);
+
+  const handleViewJob = (job) => {
+    setSelectedJob(job);
+    setIsJobModalOpen(true);
+  };
+
+  const handleMessageRecruiter = (recruiterId) => {
+    if (!recruiterId) return;
+    setIsJobModalOpen(false);
+    navigate('/messages', { state: { selectedUserId: recruiterId } });
+  };
 
   // Filter States
   const [localSearch, setLocalSearch] = useState('');
@@ -104,23 +123,15 @@ const Student = () => {
 
       const currentUserId = Number(user.id);
 
-      console.log('DEBUG: User ID for filtering:', currentUserId);
-      console.log('DEBUG: Raw Connections:', connectionsRes.data);
-
       connectionsRes.data.forEach(conn => {
-        const senderId = Number(conn.sender_id);
-        const receiverId = Number(conn.receiver_id);
-
         if (conn.status === 'accepted') {
-          if (senderId === currentUserId) accepted.add(receiverId);
-          else if (receiverId === currentUserId) accepted.add(senderId);
-        } else if (conn.status === 'pending') {
-          if (senderId === currentUserId) sent.add(receiverId);
+          // If accepted, add the PARTNER'S ID (not just receiver)
+          const partnerId = Number(conn.sender_id) === currentUserId ? Number(conn.receiver_id) : Number(conn.sender_id);
+          accepted.add(partnerId);
+        } else if (conn.status === 'pending' && Number(conn.sender_id) === currentUserId) {
+          sent.add(Number(conn.receiver_id));
         }
       });
-
-      console.log('DEBUG: Accepted Set:', [...accepted]);
-      console.log('DEBUG: Sent Set:', [...sent]);
 
       setSentRequests(sent);
       setAcceptedConnections(accepted);
@@ -168,7 +179,17 @@ const Student = () => {
   };
 
   const handleJoinEvent = async (eventId) => {
-    // ... (unchanged)
+    try {
+      await eventAPI.joinEvent(eventId);
+      showToast('Successfully joined the event!', 'success');
+    } catch (error) {
+      console.error('Error joining event:', error);
+      if (error.response?.status === 400) {
+        showToast('You have already joined this event', 'info');
+      } else {
+        showToast('Failed to join event', 'error');
+      }
+    }
   };
 
   // ... (menuItems unchanged)
@@ -318,6 +339,9 @@ const Student = () => {
                       <FaUserPlus /> Connect
                     </button>
                   )}
+                  <button className="btn-secondary" onClick={() => { setSelectedUser(person); setIsUserModalOpen(true); }}>
+                    <FaInfoCircle /> View Details
+                  </button>
                 </div>
               </div>
             );
@@ -334,7 +358,7 @@ const Student = () => {
       </div>
       <div className="jobs-grid">
         {jobs.length === 0 ? <p className="empty-text">No jobs posted yet.</p> :
-          jobs.map(job => <JobCard key={job.id} job={job} />)
+          jobs.map(job => <JobCard key={job.id} job={job} onViewDetails={handleViewJob} />)
         }
       </div>
     </div>
@@ -392,6 +416,21 @@ const Student = () => {
         {activeTab === 'events' && renderEvents()}
         {activeTab === 'profile' && renderProfile()}
       </main>
+
+      {/* User Details Modal */}
+      <UserDetailsModal
+        isOpen={isUserModalOpen}
+        onClose={() => setIsUserModalOpen(false)}
+        user={selectedUser}
+      />
+
+      {/* Job Details Modal */}
+      <JobDetailsModal
+        isOpen={isJobModalOpen}
+        onClose={() => setIsJobModalOpen(false)}
+        job={selectedJob}
+        onMessageRecruiter={handleMessageRecruiter}
+      />
     </div>
   );
 };

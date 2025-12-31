@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import {
   FaUserTie, FaSearch, FaUserPlus, FaGraduationCap,
   FaBook, FaEnvelope, FaCheck, FaTimes, FaClock,
-  FaHome, FaNetworkWired, FaBriefcase, FaCalendarAlt, FaPlus, FaUser, FaBuilding
+  FaHome, FaNetworkWired, FaBriefcase, FaCalendarAlt, FaPlus, FaUser, FaBuilding, FaInfoCircle
 } from 'react-icons/fa';
 import { userAPI, connectionAPI, jobAPI, eventAPI } from '../utils/api';
 import './Portal.css';
-import { StatsCard, JobCard, EventCard, DashboardSidebar, Modal } from '../components/DashboardComponents';
+import { StatsCard, JobCard, EventCard, DashboardSidebar, Modal, UserDetailsModal, JobDetailsModal } from '../components/DashboardComponents';
 import ProfileSection from '../components/ProfileSection';
 import { useToast } from '../utils/ToastContext';
 import { useSearch } from '../utils/SearchContext';
@@ -33,6 +33,7 @@ const Alumni = () => {
   const [filter, setFilter] = useState('all');
 
   // Modal States
+  const [selectedJob, setSelectedJob] = useState(null);
   const [isJobModalOpen, setIsJobModalOpen] = useState(false);
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
 
@@ -42,6 +43,10 @@ const Alumni = () => {
     company: '', position: '', industry: '', years_of_experience: '',
     linkedin_url: '', profile_picture: ''
   });
+
+  // User Details Modal State
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
 
   // Form States
   const [jobForm, setJobForm] = useState({
@@ -132,24 +137,14 @@ const Alumni = () => {
 
       const currentUserId = Number(user.id);
 
-      console.log('DEBUG: User ID for filtering:', currentUserId);
-      console.log('DEBUG: Raw Connections:', connectionsRes.data);
-
       connectionsRes.data.forEach(conn => {
-        const senderId = Number(conn.sender_id);
-        const receiverId = Number(conn.receiver_id);
-
         if (conn.status === 'accepted') {
-          if (senderId === currentUserId) accepted.add(receiverId);
-          else if (receiverId === currentUserId) accepted.add(senderId);
-        }
-        if (conn.status === 'pending' && senderId === currentUserId) {
-          sent.add(receiverId);
+          const partnerId = Number(conn.sender_id) === currentUserId ? Number(conn.receiver_id) : Number(conn.sender_id);
+          accepted.add(partnerId);
+        } else if (conn.status === 'pending' && Number(conn.sender_id) === currentUserId) {
+          sent.add(Number(conn.receiver_id));
         }
       });
-
-      console.log('DEBUG: Accepted Set:', [...accepted]);
-      console.log('DEBUG: Sent Set:', [...sent]);
 
       setAcceptedConnections(accepted);
       setSentRequests(sent);
@@ -191,6 +186,18 @@ const Alumni = () => {
       console.error('Error updating connection:', error);
       showToast('Failed to update connection request', 'error');
     }
+  };
+
+  // Job View Handlers
+  const handleViewJob = (job) => {
+    setSelectedJob(job);
+    setIsJobModalOpen(true);
+  };
+
+  const handleMessageRecruiter = (recruiterId) => {
+    if (!recruiterId) return;
+    setIsJobModalOpen(false);
+    navigate('/messages', { state: { selectedUserId: recruiterId } });
   };
 
   const handleJobSubmit = async (e) => {
@@ -347,6 +354,9 @@ const Alumni = () => {
                       <FaUserPlus /> Connect
                     </button>
                   )}
+                  <button className="btn-secondary" onClick={() => { setSelectedUser(person); setIsUserModalOpen(true); }}>
+                    <FaInfoCircle /> View Details
+                  </button>
                 </div>
               </div>
             );
@@ -364,7 +374,7 @@ const Alumni = () => {
       </div>
       <div className="jobs-grid">
         {jobs.length === 0 ? <p className="empty-text">No jobs posted yet.</p> :
-          jobs.map(job => <JobCard key={job.id} job={job} />)
+          jobs.map(job => <JobCard key={job.id} job={job} onViewDetails={handleViewJob} />)
         }
       </div>
     </div>
@@ -483,6 +493,20 @@ const Alumni = () => {
           <button type="submit" className="btn-primary" style={{ width: '100%', justifyContent: 'center' }}>Create Event</button>
         </form>
       </Modal>
+      {/* User Details Modal */}
+      <UserDetailsModal
+        isOpen={isUserModalOpen}
+        onClose={() => setIsUserModalOpen(false)}
+        user={selectedUser}
+      />
+
+      {/* Job Details Modal */}
+      <JobDetailsModal
+        isOpen={isJobModalOpen}
+        onClose={() => setIsJobModalOpen(false)}
+        job={selectedJob}
+        onMessageRecruiter={handleMessageRecruiter}
+      />
     </div>
   );
 };

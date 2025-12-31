@@ -148,3 +148,161 @@
     background-color: rgba(0, 0, 0, 0.1);
     border-radius: 20px;
 }
+
+/* User Details Modal Specifics */
+.user-details-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.modal-profile-header {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.user-avatar.large {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 4px solid white;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    flex-shrink: 0;
+}
+
+.user-avatar.large img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-placeholder.large {
+    background: linear-gradient(135deg, var(--primary-400), var(--primary-700));
+    color: white;
+    font-size: 2.5rem;
+    font-weight: 700;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.header-info h3 {
+    margin: 0 0 5px 0;
+    font-size: 1.8rem;
+    color: var(--primary-900);
+    letter-spacing: -0.5px;
+}
+
+.highlight-text {
+    font-size: 1.1rem;
+    color: var(--primary-600);
+    font-weight: 500;
+    margin: 0 0 8px 0;
+}
+
+.meta-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+    color: #666;
+}
+
+/* Modal Sections */
+.modal-section h4,
+.modal-section-grid h4 {
+    font-size: 1.1rem;
+    color: var(--primary-800);
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-left: 4px solid var(--primary-400);
+    padding-left: 12px;
+}
+
+.modal-section p {
+    line-height: 1.6;
+    color: #4a5568;
+    font-size: 1rem;
+}
+
+/* Grid for Education/Work */
+.modal-section-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.info-group {
+    background: rgba(255, 255, 255, 0.6);
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.info-group p {
+    margin: 5px 0;
+}
+
+.info-group strong {
+    color: var(--primary-900);
+    display: block;
+    margin-bottom: 6px;
+}
+
+/* Contact Links */
+.contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.contact-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    background: white;
+    border-radius: 30px;
+    font-size: 0.95rem;
+    color: var(--primary-800);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+}
+
+.contact-item svg {
+    color: var(--primary-500);
+    font-size: 1.1rem;
+}
+
+.contact-item.link:hover {
+    background: var(--primary-50);
+    border-color: var(--primary-200);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+    .modal-profile-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+    }
+
+    .modal-section-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .meta-info {
+        justify-content: center;
+    }
+}

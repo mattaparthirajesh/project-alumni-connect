@@ -93,8 +93,6 @@ export const connectionAPI = {
 
     rejectConnection: (connectionId) =>
         api.put(`/connections/${connectionId}`, { status: 'rejected' }),
-    rejectConnection: (connectionId) =>
-        api.put(`/connections/${connectionId}`, { status: 'rejected' }),
 };
 
 // Job API calls

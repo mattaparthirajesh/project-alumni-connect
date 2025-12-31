@@ -23,6 +23,7 @@ class User(db.Model):
     graduation_year = db.Column(db.Integer)
     major = db.Column(db.String(100))
     current_year = db.Column(db.Integer)
+    cgpa = db.Column(db.Float)  # Added CGPA
     
     # Alumni-specific fields
     company = db.Column(db.String(100))
@@ -30,6 +31,7 @@ class User(db.Model):
     industry = db.Column(db.String(100))
     years_of_experience = db.Column(db.Integer)
     linkedin_url = db.Column(db.String(255))
+    salary = db.Column(db.String(50))  # Added Salary
     
     # Timestamps
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -57,10 +59,12 @@ class User(db.Model):
             'graduation_year': self.graduation_year,
             'major': self.major,
             'current_year': self.current_year,
+            'cgpa': self.cgpa,
             'company': self.company,
             'position': self.position,
             'industry': self.industry,
             'years_of_experience': self.years_of_experience,
+            'salary': self.salary,
             'linkedin_url': self.linkedin_url,
             'created_at': self.created_at.isoformat() if self.created_at else None
         }
@@ -103,6 +107,8 @@ class Message(db.Model):
     def to_dict(self):
         return {
             'id': self.id,
+            'sender_id': self.sender_id,
+            'receiver_id': self.receiver_id,
             'sender': self.sender.to_dict(),
             'receiver': self.receiver.to_dict(),
             'content': self.content,

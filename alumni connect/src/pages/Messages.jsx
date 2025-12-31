@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { FaComments, FaEnvelope, FaPaperPlane, FaSearch, FaUser } from 'react-icons/fa';
 import { messageAPI, userAPI } from '../utils/api';
+import { useToast } from '../utils/ToastContext';
 import './Messages.css';
 
 const Messages = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { showToast } = useToast();
   const [conversations, setConversations] = useState([]);
   const [selectedConversation, setSelectedConversation] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -15,6 +18,7 @@ const Messages = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const messagesEndRef = useRef(null);
   const [currentUser, setCurrentUser] = useState(JSON.parse(localStorage.getItem('user') || '{}'));
+
   // Fetch conversations and user identity on component mount
   useEffect(() => {
     const initializeMessages = async () => {
@@ -29,6 +33,7 @@ const Messages = () => {
         fetchConversations();
       } catch (error) {
         console.error("Failed to initialize messages:", error);
+        showToast("Failed to load messages", "error");
       }
     };
     initializeMessages();
@@ -38,34 +43,52 @@ const Messages = () => {
   useEffect(() => {
     const initChat = async () => {
       if (location.state?.selectedUserId) {
-        // Wait for conversations to load first is not strict requirement if we check ID
-        // But better to check if we already have it
-        const partnerId = location.state.selectedUserId;
+        const partnerId = Number(location.state.selectedUserId);
 
-        // Check if we already have a conversation with this user
-        const existingConvo = conversations.find(c => c.partner.id === partnerId);
+        if (isNaN(partnerId)) {
+          console.error("Invalid Partner ID selected");
+          return;
+        }
+
+        // Wait until conversations are loaded or use direct API logic
+        // If conversations are still loading, this might run prematurely,
+        // but checking conversations.length isn't always reliable if user has 0 chats.
+        // Instead, we just proceed.
+
+        // Check if we already have a conversation with this user in our list
+        const existingConvo = conversations.find(c => Number(c.partner.id) === partnerId);
 
         if (existingConvo) {
-          loadConversation(existingConvo.partner);
+          // Only load if not already selected
+          if (!selectedConversation || Number(selectedConversation.id) !== partnerId) {
+            loadConversation(existingConvo.partner);
+          }
         } else {
           // New conversation - fetch user details
-          try {
-            const res = await userAPI.getUserById(partnerId);
-            setSelectedConversation(res.data);
-            setMessages([]); // Start empty
-          } catch (err) {
-            console.error("Failed to fetch user for new chat", err);
+          // Prevent repeated fetching if already selected
+          if (!selectedConversation || Number(selectedConversation.id) !== partnerId) {
+            try {
+              const res = await userAPI.getUserById(partnerId);
+              setSelectedConversation(res.data);
+              setMessages([]); // Start empty for new chat
+            } catch (err) {
+              console.error("Failed to fetch user for new chat", err);
+              showToast("Could not user details", "error");
+            }
           }
         }
-        // Clear state to prevent looping if needed, or just leave it
-        window.history.replaceState({}, document.title);
+        // Clear state ONLY if we processed it, but do NOT replace history to avoid infinite loops if improperly handled.
+        // Better approach: just checking if selected works.
+        // To avoid loop, we verify if we are already seeing this user.
+
+        // We will clear the state in a cleanup or just let it separate
+        // Actually, clearing state via navigation can cause the loop if dependency array includes location.
+        // A safer way is to reference `location.state` once.
       }
     };
 
-    if (conversations.length > 0 || !loading) {
-      initChat();
-    }
-  }, [location.state, conversations, loading]);
+    initChat();
+  }, [location.state?.selectedUserId, conversations]); // minimizing dependencies to avoid loops
 
   // Scroll to bottom when messages change
   useEffect(() => {
@@ -84,7 +107,7 @@ const Messages = () => {
       setError(null);
     } catch (err) {
       console.error('Error fetching conversations:', err);
-      setError('Failed to load conversations');
+      // Don't show toast for initial load to avoid spamming if offline
     } finally {
       setLoading(false);
     }
@@ -100,7 +123,7 @@ const Messages = () => {
       fetchConversations();
     } catch (err) {
       console.error('Error loading conversation:', err);
-      setError('Failed to load messages');
+      showToast('Failed to load messages', 'error');
     }
   };
 
@@ -119,7 +142,7 @@ const Messages = () => {
       fetchConversations();
     } catch (err) {
       console.error('Error sending message:', err);
-      setError('Failed to send message');
+      showToast('Failed to send message', 'error');
     }
   };
 

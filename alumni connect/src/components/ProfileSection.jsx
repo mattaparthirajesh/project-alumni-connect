@@ -150,7 +150,7 @@ const ProfileSection = ({ userData, onUpdate, role, loading }) => {
                                                 <input name="college" value={formData.college} onChange={handleChange} />
                                             </div>
                                             <div className="form-field">
-                                                <label>Major</label>
+                                                <label>Branch</label>
                                                 <input name="major" value={formData.major} onChange={handleChange} />
                                             </div>
                                             <div className="form-field">
@@ -165,20 +165,32 @@ const ProfileSection = ({ userData, onUpdate, role, loading }) => {
                                                 <label>Graduation Year</label>
                                                 <input name="graduation_year" type="number" value={formData.graduation_year} onChange={handleChange} />
                                             </div>
+                                            <div className="form-field">
+                                                <label>CGPA</label>
+                                                <input name="cgpa" type="number" step="0.01" value={formData.cgpa} onChange={handleChange} />
+                                            </div>
                                         </>
                                     ) : (
                                         <>
                                             <div className="form-field">
-                                                <label>Company</label>
+                                                <label>Working Company</label>
                                                 <input name="company" value={formData.company} onChange={handleChange} />
                                             </div>
                                             <div className="form-field">
-                                                <label>Position</label>
+                                                <label>Job Role</label>
                                                 <input name="position" value={formData.position} onChange={handleChange} />
                                             </div>
                                             <div className="form-field">
                                                 <label>Industry</label>
                                                 <input name="industry" value={formData.industry} onChange={handleChange} />
+                                            </div>
+                                            <div className="form-field">
+                                                <label>Location</label>
+                                                <input name="location" value={formData.location} onChange={handleChange} />
+                                            </div>
+                                            <div className="form-field">
+                                                <label>Salary</label>
+                                                <input name="salary" value={formData.salary} onChange={handleChange} />
                                             </div>
                                             <div className="form-field">
                                                 <label>Years of Exp.</label>
@@ -187,6 +199,14 @@ const ProfileSection = ({ userData, onUpdate, role, loading }) => {
                                             <div className="form-field full-width">
                                                 <label>College (Alma Mater)</label>
                                                 <input name="college" value={formData.college} onChange={handleChange} />
+                                            </div>
+                                            <div className="form-field">
+                                                <label>Branch</label>
+                                                <input name="major" value={formData.major} onChange={handleChange} />
+                                            </div>
+                                            <div className="form-field">
+                                                <label>Year of Passed</label>
+                                                <input name="graduation_year" type="number" value={formData.graduation_year} onChange={handleChange} />
                                             </div>
                                         </>
                                     )}
@@ -200,13 +220,17 @@ const ProfileSection = ({ userData, onUpdate, role, loading }) => {
                                                 <span className="info-value"><FaBuilding className="text-light" style={{ marginRight: 8 }} /> {formData.college || '-'}</span>
                                             </div>
                                             <div className="info-item">
-                                                <span className="info-label">Major</span>
+                                                <span className="info-label">Branch</span>
                                                 <span className="info-value"><FaBook className="text-light" style={{ marginRight: 8 }} /> {formData.major || '-'}</span>
                                             </div>
                                             <div className="edit-form-grid" style={{ marginTop: 10 }}>
                                                 <div className="info-item">
                                                     <span className="info-label">Student ID</span>
                                                     <span className="info-value"><FaIdCard className="text-light" style={{ marginRight: 8 }} /> {formData.student_id || '-'}</span>
+                                                </div>
+                                                <div className="info-item">
+                                                    <span className="info-label">CGPA</span>
+                                                    <span className="info-value"><FaGraduationCap className="text-light" style={{ marginRight: 8 }} /> {formData.cgpa || '-'}</span>
                                                 </div>
                                                 <div className="info-item">
                                                     <span className="info-label">Class Of</span>
@@ -225,8 +249,20 @@ const ProfileSection = ({ userData, onUpdate, role, loading }) => {
                                                 <span className="info-value"><FaGlobe className="text-info" style={{ marginRight: 8 }} /> {formData.industry || '-'}</span>
                                             </div>
                                             <div className="info-item">
+                                                <span className="info-label">Salary</span>
+                                                <span className="info-value"><FaBriefcase className="text-warning" style={{ marginRight: 8 }} /> {formData.salary || '-'}</span>
+                                            </div>
+                                            <div className="info-item">
                                                 <span className="info-label">Alma Mater</span>
                                                 <span className="info-value"><FaGraduationCap className="text-warning" style={{ marginRight: 8 }} /> {formData.college || '-'}</span>
+                                            </div>
+                                            <div className="info-item">
+                                                <span className="info-label">Branch</span>
+                                                <span className="info-value"><FaBook className="text-light" style={{ marginRight: 8 }} /> {formData.major || '-'}</span>
+                                            </div>
+                                            <div className="info-item">
+                                                <span className="info-label">Year of Passed</span>
+                                                <span className="info-value"><FaClock className="text-light" style={{ marginRight: 8 }} /> {formData.graduation_year || '-'}</span>
                                             </div>
                                         </>
                                     )}

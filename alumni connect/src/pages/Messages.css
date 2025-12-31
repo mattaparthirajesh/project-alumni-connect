@@ -126,6 +126,10 @@
     background: white;
     display: flex;
     flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+    /* Ensure stacking context */
 }
 
 .messages-header {
@@ -135,22 +139,43 @@
     display: flex;
     align-items: center;
     background: white;
+    flex-shrink: 0;
+    /* Prevent shrinking */
+}
+
+.header-user-info {
+    display: flex;
+    align-items: center;
+}
+
+.header-avatar {
+    width: 40px;
+    height: 40px;
+    margin-right: 12px;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+.header-avatar img,
+.header-avatar .avatar-placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .header-user-info h3 {
-    font-size: 1.1rem;
-    font-weight: 600;
+    font-size: 1rem;
+    margin: 0;
     color: #333;
 }
 
 .user-role {
-    font-size: 0.75rem;
-    color: #43a047;
-    background: #e8f5e9;
-    padding: 2px 8px;
-    border-radius: 10px;
-    margin-left: 10px;
+    font-size: 0.8rem;
+    color: #666;
+    margin: 0;
 }
+
+/* ... existing styles ... */
 
 .messages-content {
     background: #ffffff;
@@ -159,6 +184,8 @@
     overflow-y: auto;
     display: flex;
     flex-direction: column;
+    min-height: 0;
+    /* Critical for flex scrolling */
 }
 
 /* Chat Bubbles */
@@ -169,10 +196,30 @@
 }
 
 .message-avatar-small {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     margin-right: 8px;
-    margin-bottom: 2px;
+    flex-shrink: 0;
+}
+
+.message-avatar-small img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.avatar-placeholder-small {
+    width: 100%;
+    height: 100%;
+    background: #ccc;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    color: white;
+    font-weight: bold;
 }
 
 .message-bubble {
@@ -227,14 +274,18 @@
     padding: 20px;
     border-top: 1px solid #f0f0f0;
     background: white;
+    display: flex;
+    align-items: center;
 }
 
 .message-input-form input {
+    flex: 1;
     border: 1px solid #e0e0e0;
     border-radius: 25px;
     padding: 14px 20px;
     background: #fafafa;
     transition: all 0.2s;
+    outline: none;
 }
 
 .message-input-form input:focus {

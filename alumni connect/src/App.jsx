@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
 import React, { useState, useEffect, useRef } from 'react';
 import { FaGraduationCap, FaBars, FaBell, FaTimes, FaUserCircle, FaSignOutAlt, FaEnvelope, FaThLarge, FaHome, FaSearch } from 'react-icons/fa';
 import './App.css';
@@ -13,13 +13,15 @@ import { NotificationDropdown } from './components/NotificationComponents';
 import { connectionAPI } from './utils/api';
 import { SearchProvider, useSearch } from './utils/SearchContext';
 
-const Navbar = () => { // Or function Navbar() {
+import { AuthProvider, useAuth } from './utils/AuthContext';
+
+const Navbar = () => {
   const { searchQuery, setSearchQuery } = useSearch();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
-  const isLoggedIn = !!localStorage.getItem('access_token');
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const navigate = useNavigate(); // Used for logout redirect
+  const { user, isLoggedIn, logout } = useAuth(); // Use Context
 
   // Notification States
   const [showNotifications, setShowNotifications] = useState(false);
@@ -48,6 +50,7 @@ const Navbar = () => { // Or function Navbar() {
       const formattedNotifs = res.data.map(conn => ({
         id: conn.id,
         type: 'connection',
+        message: `${conn.sender?.full_name || 'Someone'} sent you a connection request.`,
         user: conn.sender,
         time: 'Just now'
       }));
@@ -64,9 +67,8 @@ const Navbar = () => { // Or function Navbar() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('user');
-    window.location.href = '/login';
+    logout();
+    navigate('/login');
   };
 
   return (
@@ -123,6 +125,7 @@ const Navbar = () => { // Or function Navbar() {
                 {showNotifications && (
                   <div className="dropdown-wrapper">
                     <NotificationDropdown
+                      isOpen={true}
                       notifications={notifications}
                       onClose={() => setShowNotifications(false)}
                     />
@@ -186,19 +189,21 @@ function App() {
   return (
     <Router>
       <ToastProvider>
-        <SearchProvider>
-          <div className="app">
-            <Navbar />
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/student" element={<Student />} />
-              <Route path="/alumni" element={<Alumni />} />
-              <Route path="/messages" element={<Messages />} />
-            </Routes>
-            <Footer />
-          </div>
-        </SearchProvider>
+        <AuthProvider>
+          <SearchProvider>
+            <div className="app">
+              <Navbar />
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/student" element={<Student />} />
+                <Route path="/alumni" element={<Alumni />} />
+                <Route path="/messages" element={<Messages />} />
+              </Routes>
+              <Footer />
+            </div>
+          </SearchProvider>
+        </AuthProvider>
       </ToastProvider>
     </Router>
   );
