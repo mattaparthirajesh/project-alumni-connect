@@ -1,0 +1,132 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;600;700&display=swap');
+
+:root {
+  /* Premium Green Palette */
+  --primary-100: #E8F5E9;
+  --primary-200: #C8E6C9;
+  --primary-300: #A5D6A7;
+  --primary-400: #81C784;
+  --primary-500: #4CAF50;
+  --primary-600: #2E7D32;
+  --primary-700: #1B5E20;
+  --primary-800: #0D330F;
+  --primary-900: #051A07;
+
+  /* Accent Colors */
+  --accent-gold: #FFD700;
+  --accent-teal: #00897B;
+  --accent-lime: #CDDC39;
+
+  /* Gradients */
+  --gradient-main: linear-gradient(135deg, var(--primary-800) 0%, var(--primary-600) 100%);
+  --gradient-glass: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+  --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(240, 247, 240, 0.9));
+  --gradient-overlay: linear-gradient(to bottom, rgba(13, 51, 15, 0.8), rgba(5, 26, 7, 0.95));
+
+  /* Dark Theme Colors */
+  --dark-bg: #0A1F0D;
+  --dark-surface: #122B14;
+  --dark-text: #E8F5E9;
+
+  /* Setup/Base */
+  --bg-body: #F5F9F6;
+  /* Very light mint grey */
+  --text-main: #0D330F;
+  --text-light: #526E55;
+  --white: #FFFFFF;
+
+  /* Shadows */
+  --shadow-sm: 0 4px 6px rgba(13, 51, 15, 0.05);
+  --shadow-md: 0 8px 15px rgba(13, 51, 15, 0.08);
+  --shadow-lg: 0 15px 30px rgba(13, 51, 15, 0.12);
+  --shadow-glow: 0 0 20px rgba(76, 175, 80, 0.3);
+
+  /* Glassmorphism */
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.5);
+  --glass-drop: blur(12px);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background-color: var(--bg-body);
+  color: var(--text-main);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: 'Outfit', sans-serif;
+  /* Kept modern, can switch to Playfair for serif headers */
+  color: var(--primary-800);
+  line-height: 1.2;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.3s ease;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  outline: none;
+  font-family: inherit;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--primary-100);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--primary-400);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-600);
+}
+
+/* Utility Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-drop);
+  -webkit-backdrop-filter: var(--glass-drop);
+  border: var(--glass-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
